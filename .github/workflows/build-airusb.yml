@@ -1,0 +1,39 @@
+
+name: Build AirUSB Super Mini
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ESPHome
+        run: pip install "esphome>=2026.3"
+
+      - name: Create build secrets
+        run: |
+          cat > secrets.yaml <<'EOF'
+          wifi_ssid: "TEMP_WIFI"
+          wifi_password: "TEMP_PASSWORD"
+          ota_password: "TEMP_OTA_PASSWORD"
+          EOF
+
+      - name: Compile firmware
+        run: esphome compile airusb-supermini.yaml
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirUSB-SuperMini-Firmware
+          path: |
+            .esphome/build/**/*.bin
+          if-no-files-found: error
